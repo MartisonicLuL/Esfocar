@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import com.example.esfocar.model.CriterioForm
+import com.example.esfocar.model.Documento
 import com.example.esfocar.model.Rubrica
 import com.example.esfocar.model.Usuario
 import com.example.esfocar.model.toForm
@@ -89,6 +90,7 @@ fun EsfocarApp(vm: EsfocarViewModel) {
     // Perfil docente: viene del microservicio (se carga al iniciar sesión)
     val perfilDocente: Usuario = vm.usuario ?: Usuario(email = vm.correo, nombre = vm.profesor)
     var mostrarDialogoEditar by remember { mutableStateOf(false) }
+    var documentoAEliminar by remember { mutableStateOf<Documento?>(null) }
 
     // Cuando deslizas el dedo en el carrusel -> actualiza la pestaña activa
     LaunchedEffect(pagerState.currentPage) {
@@ -254,6 +256,30 @@ fun EsfocarApp(vm: EsfocarViewModel) {
                         ) {
                             Text("Aceptar")
                         }
+                    }
+                )
+            }
+
+            documentoAEliminar?.let { doc ->
+                AlertDialog(
+                    onDismissRequest = { documentoAEliminar = null },
+                    title = { Text("Eliminar documento", fontWeight = FontWeight.Bold) },
+                    text = {
+                        Text("¿Estás seguro de que quieres eliminar \"${doc.nombre}\"? Esta acción no se puede deshacer.")
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                vm.eliminarDocumento(doc.id)
+                                documentoAEliminar = null
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.error
+                            )
+                        ) { Text("Eliminar") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { documentoAEliminar = null }) { Text("Cancelar") }
                     }
                 )
             }
@@ -533,14 +559,16 @@ fun EsfocarApp(vm: EsfocarViewModel) {
                                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                     filasDocumentos.forEach { fila ->
                                         Row(
-                                            modifier = Modifier.fillMaxWidth(),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(IntrinsicSize.Min),
                                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                                         ) {
                                             fila.forEach { doc ->
                                                 Card(
                                                     modifier = Modifier
                                                         .weight(1f)
-                                                        .aspectRatio(1f),
+                                                        .fillMaxHeight(),
                                                     elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
                                                 ) {
                                                     Column(
@@ -587,7 +615,9 @@ fun EsfocarApp(vm: EsfocarViewModel) {
                                                         }
 
                                                         Column(
-                                                            modifier = Modifier.fillMaxWidth(),
+                                                            modifier = Modifier
+                                                                .fillMaxWidth()
+                                                                .padding(top = 8.dp),
                                                             verticalArrangement = Arrangement.spacedBy(4.dp)
                                                         ) {
                                                             Button(
@@ -611,7 +641,7 @@ fun EsfocarApp(vm: EsfocarViewModel) {
                                                                 },
                                                                 modifier = Modifier
                                                                     .fillMaxWidth()
-                                                                    .height(30.dp),
+                                                                    .height(32.dp),
                                                                 contentPadding = PaddingValues(0.dp)
                                                             ) {
                                                                 Text("Abrir", fontSize = 12.sp)
@@ -625,19 +655,22 @@ fun EsfocarApp(vm: EsfocarViewModel) {
                                                                     onClick = { vm.pantalla = "calificar" },
                                                                     modifier = Modifier
                                                                         .weight(1f)
-                                                                        .height(28.dp),
+                                                                        .height(32.dp),
                                                                     contentPadding = PaddingValues(0.dp)
                                                                 ) {
                                                                     Text("Nota", fontSize = 11.sp)
                                                                 }
                                                                 OutlinedButton(
-                                                                    onClick = { vm.eliminarDocumento(doc.id) },
+                                                                    onClick = { documentoAEliminar = doc },
                                                                     modifier = Modifier
                                                                         .weight(1f)
-                                                                        .height(28.dp),
-                                                                    contentPadding = PaddingValues(0.dp)
+                                                                        .height(32.dp),
+                                                                    contentPadding = PaddingValues(0.dp),
+                                                                    colors = ButtonDefaults.outlinedButtonColors(
+                                                                        contentColor = MaterialTheme.colorScheme.error
+                                                                    )
                                                                 ) {
-                                                                    Text("Borrar", fontSize = 11.sp)
+                                                                    Text("Eliminar", fontSize = 11.sp)
                                                                 }
                                                             }
                                                         }

@@ -91,7 +91,7 @@ La API externa usa su propio cliente Retrofit, por lo que no interfiere con los 
 
 ### Ejecución
 
-1. **Levantar primero el microservicio** (ver [README del microservicio](https://github.com/sarancibia0207/Esfocar/tree/api)):
+1. **Microservicio:** puede usarse el desplegado en la nube (Render + base de datos Neon) o levantarlo localmente con tus credenciales de Neon (ver [README del microservicio](https://github.com/sarancibia0207/Esfocar/tree/api)):
    ```bash
    git clone -b api https://github.com/sarancibia0207/Esfocar.git esfocar-api
    cd esfocar-api
@@ -109,8 +109,9 @@ La API externa usa su propio cliente Retrofit, por lo que no interfiere con los 
 
    | Dónde corre la app | Valor |
    |---|---|
-   | Emulador de Android Studio | `http://10.0.2.2:8080/` |
-   | Celular físico (misma WiFi) | `http://IP_DE_TU_PC:8080/` (IP con `ipconfig`; permitir el puerto 8080 en el firewall) |
+   | API desplegada en Render (recomendado) | `https://TU-SERVICIO.onrender.com/` |
+   | Emulador de Android Studio (API local) | `http://10.0.2.2:8080/` |
+   | Celular físico (API local, misma WiFi) | `http://IP_DE_TU_PC:8080/` (IP con `ipconfig`; permitir el puerto 8080 en el firewall) |
 
 4. Ejecutar con ▶ *Run* e iniciar sesión con el **usuario demo**:
 
@@ -118,6 +119,10 @@ La API externa usa su propio cliente Retrofit, por lo que no interfiere con los 
    |---|---|
    | `demo@esfocar.cl` | `Esfocar123` |
 
+> Arquitectura: `App → Microservicio Spring Boot → Neon (PostgreSQL)`. La app no se conecta directo a la base de datos.
+>
+> Si la API está en el plan gratis de Render, la primera petición tras un rato sin uso puede tardar ~1 minuto en responder.
+>
 > La app necesita el microservicio encendido para iniciar sesión y trabajar con documentos y rúbricas. La API externa necesita internet.
 
 ### Pruebas unitarias

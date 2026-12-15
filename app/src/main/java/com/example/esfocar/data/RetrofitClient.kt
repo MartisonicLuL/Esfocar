@@ -14,8 +14,10 @@ object RetrofitClient {
 
     private val http: OkHttpClient by lazy {
         val builder = OkHttpClient.Builder()
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
+            // La API en la nube (Render gratis) puede tardar ~50 s en despertar
+            // tras un rato sin uso, y Neon también se reactiva solo.
+            .connectTimeout(60, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
         if (BuildConfig.DEBUG) {
             builder.addInterceptor(
                 HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BASIC }
